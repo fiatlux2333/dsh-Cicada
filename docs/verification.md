@@ -1,10 +1,18 @@
 # 验证记录
 
-当前声明支持 Windows / DeepSeek Harness **0.2.2-rc.5** / `dsh-cicada 0.1.3`。文档更新日期为 **2026-11-20**，最近一次自动测试运行于 **2026-11-20**。下文保留各次测试的实际范围和历史产物摘要。
+当前声明支持 Windows / DeepSeek Harness **0.2.2-rc.5** / `dsh-cicada 0.1.3`。文档更新日期为 **2026-11-28**，最近一次自动测试运行于 **2026-11-28**。下文保留各次测试的实际范围和历史产物摘要。
 
 本文区分最新代码回归、历史宿主集成和待验收行为。文档更新不代表重新执行全部测试；历史结果不自动证明后续构建的完整系统兼容性。
 
 仓库公开准备会重新检查源码、锁文件、文档和本地包；下方修复验收及旧包摘要保留为当时证据。GitHub CI 结果以[工作流运行记录](https://github.com/fiatlux2333/dsh-Cicada/actions/workflows/compatibility.yml)为准，源码公开不等于完整 Windows 行为已验收。
+
+## 隔离 Windows 环境的模块加载超时
+
+**2026-11-28** 复查定时兼容检查 #18。该运行使用 DSH `0.2.2-rc.5`，SDK、类型检查、182 项回归、22 项界面测试和打包全部通过。普通环境的 Windows 检查通过，随后隔离环境中的首次加密调用超过 30 秒，实际宿主验收因此跳过。#16 也在同一位置失败。[失败运行 #18](https://github.com/fiatlux2333/dsh-Cicada/actions/runs/45938782774)
+
+在两个 Windows 运行器上做环境对照。隔离环境过滤了 `PSModulePath`，PowerShell 自行构造模块路径后，首次 `ConvertFrom-Json` 调用约需 17.5 秒，加密辅助进程总耗时最高接近 30 秒。保留继承的 `PSModulePath` 后，重复测得该命令调用约 35–37 毫秒，加密辅助进程约 248–319 毫秒。DPAPI 本身约 6–7 毫秒。[首次对照](https://github.com/fiatlux2333/dsh-Cicada/actions/runs/46103793146) · [分阶段重复对照](https://github.com/fiatlux2333/dsh-Cicada/actions/runs/46104037727)
+
+修复为在测试隔离环境中保留 `PSModulePath`。现有环境隔离回归加入模块路径断言，修复前失败，修复后本地 182 项测试全部通过。完整 Windows 验收结果在运行完成后补充。
 
 ## 0.1.3 发布验收
 

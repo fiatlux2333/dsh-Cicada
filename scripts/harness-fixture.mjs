@@ -20,6 +20,7 @@ export function fixtureEnvironment(inherited, directory) {
   const allowed = new Set([
     'PATH',
     'PATHEXT',
+    'PSMODULEPATH',
     'SYSTEMDRIVE',
     'SYSTEMROOT',
     'WINDIR',

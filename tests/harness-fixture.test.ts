@@ -67,6 +67,7 @@ describe('owned Harness smoke isolation using process and Windows substitutes', 
         ProgramFiles: 'C:\\Program Files',
         ALLUSERSPROFILE: 'C:\\ProgramData',
         PROCESSOR_ARCHITECTURE: 'AMD64',
+        PSModulePath: 'C:\\fixture\\PowerShell\\Modules;C:\\fixture\\WindowsPowerShell\\Modules',
         DSH_HOME: 'C:\\daily',
         DSH_AGENTS_HOME: 'C:\\daily-agents',
         DSH_TELEMETRY_MODE: 'ENABLED',
@@ -87,6 +88,7 @@ describe('owned Harness smoke isolation using process and Windows substitutes', 
     expect(env.ProgramFiles).toBe('C:\\Program Files');
     expect(env.ALLUSERSPROFILE).toBe('C:\\ProgramData');
     expect(env.PROCESSOR_ARCHITECTURE).toBe('AMD64');
+    expect(env.PSModulePath).toBe('C:\\fixture\\PowerShell\\Modules;C:\\fixture\\WindowsPowerShell\\Modules');
     for (const key of ['DEEPSEEK_API_KEY', 'OPENAI_API_KEY', 'NODE_OPTIONS', 'NODE_PATH', 'DSH_WEB_URL'])
       expect(env).not.toHaveProperty(key);
   });
