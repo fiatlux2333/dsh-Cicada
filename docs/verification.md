@@ -12,7 +12,11 @@
 
 在两个 Windows 运行器上做环境对照。隔离环境过滤了 `PSModulePath`，PowerShell 自行构造模块路径后，首次 `ConvertFrom-Json` 调用约需 17.5 秒，加密辅助进程总耗时最高接近 30 秒。保留继承的 `PSModulePath` 后，重复测得该命令调用约 35–37 毫秒，加密辅助进程约 248–319 毫秒。DPAPI 本身约 6–7 毫秒。[首次对照](https://github.com/fiatlux2333/dsh-Cicada/actions/runs/46103793146) · [分阶段重复对照](https://github.com/fiatlux2333/dsh-Cicada/actions/runs/46104037727)
 
-修复为在测试隔离环境中保留 `PSModulePath`。现有环境隔离回归加入模块路径断言，修复前失败，修复后本地 182 项测试全部通过。完整 Windows 验收结果在运行完成后补充。
+修复为在测试隔离环境中保留 `PSModulePath`。现有环境隔离回归加入模块路径断言，修复前失败，修复后本地 182 项测试全部通过。
+
+提交 `348b2e6` 的正式包和指定 `0.2.2-rc.5` 的候选流程均通过完整 Windows 验收，分别包含 182 项回归、22 项界面测试、DPAPI、监控锁及真实 Web 宿主安装、加载、保存、演练、停用重载、命令打开和退出后卸载。隔离 Windows 检查分别耗时 **3.566 秒**和 **3.731 秒**，此前 #17 同一步骤耗时 **101.437 秒**。[正式包验收 #21](https://github.com/fiatlux2333/dsh-Cicada/actions/runs/46104514274) · [候选流程验收 #22](https://github.com/fiatlux2333/dsh-Cicada/actions/runs/46104514556)
+
+本次正式包的 SHA256 为 `8c6166e0683d97818385e7f1483072985d8d6eaeb5ee0cfa1807dfbad79716ad`，与公开的 `v0.1.3` 安装包一致。
 
 ## 0.1.3 发布验收
 
