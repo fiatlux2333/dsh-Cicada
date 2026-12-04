@@ -68,9 +68,18 @@ jobs:
           $report = node scripts/check-compatibility.mjs --sdk-only | ConvertFrom-Json
           if ($LASTEXITCODE -ne 0 -or !$report.hosts) { throw 'Missing validated host list' }
           foreach ($version in $report.hosts) {
-            $prefix = Join-Path $env:RUNNER_TEMP "dsh-$version"
-            npm install --prefix "$prefix" --registry=https://registry.npmjs.org --no-audit --no-fund "@deepseek-ai/dsh@$version"
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $logDir = Join-Path (Get-Location) "artifacts/host-install-$version"
+            New-Item -ItemType Directory -Force -Path $logDir | Out-Null
+            for ($attempt = 1; $attempt -le 3; $attempt++) {
+              $prefix = Join-Path $env:RUNNER_TEMP "dsh-$version-attempt-$attempt"
+              $attemptLogs = Join-Path $logDir "attempt-$attempt"
+              npm install --prefix "$prefix" --registry=https://registry.npmjs.org --prefer-online --logs-dir "$attemptLogs" --no-audit --no-fund "@deepseek-ai/dsh@$version"
+              $installExitCode = $LASTEXITCODE
+              if ($installExitCode -eq 0) { break }
+              if ($attempt -eq 3) { exit $installExitCode }
+              Write-Warning "DSH $version installation attempt $attempt failed (exit $installExitCode). Retrying in a fresh directory."
+              Start-Sleep -Seconds (15 * $attempt)
+            }
             pnpm test:harness --npm-prefix "$prefix" "$version"
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
@@ -89,5 +98,6 @@ jobs:
           path: |
             ${{ steps.select.outputs.dir }}/test-results/
             ${{ steps.select.outputs.dir }}/artifacts/ui/
+            ${{ steps.select.outputs.dir }}/artifacts/host-install-*/
             ${{ steps.select.outputs.dir }}/artifacts/harness-owned-*/host.log
             ${{ steps.select.outputs.dir }}/artifacts/harness-owned-*/ui/
